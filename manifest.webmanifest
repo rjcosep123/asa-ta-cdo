@@ -1,0 +1,12 @@
+{
+  "name": "Asa Ta? — CDO Coffee Shops",
+  "short_name": "Asa Ta?",
+  "description": "Find coffee shops in Cagayan de Oro: map, menus with prices, budget calculator, and directions.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fbf5ec",
+  "theme_color": "#26160e",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

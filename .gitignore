@@ -1,0 +1,10 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Deploy artifacts
+*.zip
+
+# Local dev
+node_modules/
+.vercel/
