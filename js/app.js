@@ -234,11 +234,12 @@
   // favor a clear anchored map surface and a deliberate mode transition, so
   // the app keeps the map readable while exposing 2D, 3D terrain, and imagery.
   var ESRI_ATTR = "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community";
-  var CARTO_ATTR = "© OpenStreetMap contributors © CARTO";
   var MAP_STYLE = {
     version: 8,
     sources: {
-      street: { type: "raster", tileSize: 256, maxzoom: 20, attribution: CARTO_ATTR, tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"] },
+      // Esri's public raster service is keyless and avoids the API-key
+      // watermark that some CARTO tiles now return on anonymous traffic.
+      street: { type: "raster", tileSize: 256, maxzoom: 19, attribution: ESRI_ATTR, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"] },
       satellite: { type: "raster", tileSize: 256, maxzoom: 19, attribution: ESRI_ATTR, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] },
       terrain: { type: "raster-dem", tileSize: 256, maxzoom: 15, encoding: "terrarium", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] },
     },

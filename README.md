@@ -5,7 +5,7 @@ no cluttered Google Maps search, just coffee shops near you in **Cagayan de Oro*
 
 ## Features
 
-- 🗺️ **Map + list views** — MapLibre GL map with a colorful CARTO street basemap,
+- 🗺️ **Map + list views** — MapLibre GL map with a keyless Esri street basemap,
   optional Esri satellite imagery, and terrain-backed **2D / 3D** controls. The same
   GL engine family that @rnmapbox/maps wraps for React Native, in its web form, powers
   café pins and the mobile bottom nav
@@ -62,8 +62,8 @@ community components — reimplemented in this
 vanilla stack (21st's React/shadcn installs require a 21st API key and a React +
 Tailwind migration, which this no-build app deliberately avoids).
 Icons are inline SF-style stroke SVGs (`icon()` in `js/app.js`) — no emoji glyphs.
-Map: CARTO Voyager is the default street canvas; satellite imagery and terrain are
-available from the floating map controls. Brown teardrop pins = cafés with a full
+Map: Esri World Street Map is the default street canvas; satellite imagery and
+terrain are available from the floating map controls. Brown teardrop pins = cafés with a full
 Asa Ta menu, blue = newly listed. Tap a pin for a floating preview first, then
 open the full place sheet without losing your map context.
 
