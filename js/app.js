@@ -230,22 +230,22 @@
 
   /* ---------- map ---------- */
   var map = null, markers = {}, userMarker = null, destMarker = null, originMarker = null;
-  // MapLibre GL (the open-source web sibling of the Mapbox GL engine that
-  // @rnmapbox/maps wraps on React Native) with a custom Esri raster style:
-  // light-gray canvas to z16, colored street tiles underneath beyond that.
+  // MapLibre GL with a friendly, colored basemap. Open UI's map references
+  // favor a clear anchored map surface and a deliberate mode transition, so
+  // the app keeps the map readable while exposing 2D, 3D terrain, and imagery.
   var ESRI_ATTR = "Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community";
+  var CARTO_ATTR = "© OpenStreetMap contributors © CARTO";
   var MAP_STYLE = {
     version: 8,
     sources: {
-      street: { type: "raster", tileSize: 256, maxzoom: 19, attribution: ESRI_ATTR, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"] },
-      gray: { type: "raster", tileSize: 256, maxzoom: 16, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"] },
-      grayref: { type: "raster", tileSize: 256, maxzoom: 16, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"] },
+      street: { type: "raster", tileSize: 256, maxzoom: 20, attribution: CARTO_ATTR, tiles: ["https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", "https://b.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png", "https://c.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"] },
+      satellite: { type: "raster", tileSize: 256, maxzoom: 19, attribution: ESRI_ATTR, tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"] },
+      terrain: { type: "raster-dem", tileSize: 256, maxzoom: 15, encoding: "terrarium", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"] },
     },
     layers: [
-      { id: "bg", type: "background", paint: { "background-color": "#eceff1" } },
+      { id: "bg", type: "background", paint: { "background-color": "#dfe7e8" } },
       { id: "street", type: "raster", source: "street" },
-      { id: "gray", type: "raster", source: "gray" },
-      { id: "gray-ref", type: "raster", source: "grayref" },
+      { id: "satellite", type: "raster", source: "satellite", layout: { visibility: "none" }, paint: { "raster-opacity": 1 } },
     ],
   };
   function emptyFC() { return { type: "FeatureCollection", features: [] }; }
@@ -271,7 +271,13 @@
     });
     map.addControl(new maplibregl.NavigationControl({ showCompass: true }), "top-left");
     map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
-    map.on("load", ensureRouteLayers);
+     map.on("load", function () {
+       ensureRouteLayers();
+       // Terrain is enabled only for 3D mode. Keeping it detached in 2D
+       // makes the default map calmer and cheaper to render on phones.
+       if (map.getSource("terrain")) map.setTerrain({ source: "terrain", exaggeration: 1.15 });
+       map.setTerrain(null);
+     });
     map.on("click", function (e) {
       // Ignore clicks on markers/preview card (they bubble to the map container)
       var t = e.originalEvent && e.originalEvent.target;
@@ -333,8 +339,33 @@
       var m = new maplibregl.Marker({ element: wrap, anchor: "bottom", offset: [0, -9] })
         .setLngLat([c.lng, c.lat]).addTo(map);
       wrap.addEventListener("click", function () { showPreview(c); });
-      markers[c.id] = m;
+       markers[c.id] = m;
+     });
+   }
+  function setMapMode(mode) {
+    if (!map) return;
+    var is3d = mode === "3d";
+    document.querySelectorAll("[data-map-mode]").forEach(function (b) {
+      b.classList.toggle("is-active", b.dataset.mapMode === mode);
     });
+    if (is3d && map.getSource("terrain")) map.setTerrain({ source: "terrain", exaggeration: 1.25 });
+    else map.setTerrain(null);
+    map.easeTo({
+      pitch: is3d ? 52 : 0,
+      bearing: is3d ? (map.getBearing() || 18) : 0,
+      duration: 650,
+      padding: { top: is3d ? 42 : 0, bottom: 0, left: 0, right: 0 }
+    });
+    toast(is3d ? "3D terrain view" : "2D map view", 1400);
+  }
+  function toggleSatellite(button) {
+    if (!map) return;
+    var satellite = map.getLayoutProperty("satellite", "visibility") !== "visible";
+    map.setLayoutProperty("satellite", "visibility", satellite ? "visible" : "none");
+    map.setPaintProperty("street", "raster-opacity", satellite ? 0 : 1);
+    button.classList.toggle("is-active", satellite);
+    button.setAttribute("aria-pressed", satellite ? "true" : "false");
+    toast(satellite ? "Satellite imagery" : "Street map", 1400);
   }
   function refreshMapSize() { if (map) setTimeout(function () { map.resize(); }, 60); }
   function focusCafeOnMap(c) {
@@ -934,6 +965,11 @@
     $("locateBtnTop").addEventListener("click", function () { locate(); });
     $("locateBtnNav").addEventListener("click", function () { locate(); });
     $("mapLocateBtn").addEventListener("click", function () { locate(); });
+    document.querySelectorAll("[data-map-mode]").forEach(function (b) {
+      b.addEventListener("click", function () { setMapMode(b.dataset.mapMode); });
+    });
+    var satelliteBtn = document.querySelector("[data-map-layer='satellite']");
+    if (satelliteBtn) satelliteBtn.addEventListener("click", function () { toggleSatellite(satelliteBtn); });
     $("randomBtn").addEventListener("click", randomPick);
     $("intentRow").addEventListener("click", function (e) {
       var t = e.target.closest("[data-intent]"); if (t) applyIntent(t.dataset.intent);

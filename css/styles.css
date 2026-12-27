@@ -96,7 +96,22 @@ h1,h2,h3{letter-spacing:-.02em} /* tight tracking at display sizes (apple-design
 .map-wrap{flex:1; position:relative; display:none}
 body[data-view="map"] .sidebar{display:none}
 body[data-view="map"] .map-wrap{display:block}
-#map{position:absolute; inset:0; z-index:1; background:#e8e8e8}
+#map{position:absolute; inset:0; z-index:1; background:#dfe7e8}
+.map-tools{
+  position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:600;
+  display:flex; align-items:center; gap:3px; padding:4px; border-radius:999px;
+  background:rgba(255,255,255,.88); backdrop-filter:blur(18px) saturate(180%);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  border:.5px solid rgba(255,255,255,.75); box-shadow:0 5px 18px rgba(0,0,0,.16);
+}
+.map-mode-btn{
+  min-width:42px; min-height:32px; padding:6px 10px; border-radius:999px;
+  color:var(--secondary); font-size:12px; font-weight:700; transition:background .2s var(--spring),color .2s,transform .12s;
+}
+.map-mode-btn.is-active{background:var(--ink); color:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.map-mode-btn:active{transform:scale(.92)}
+.map-layer-btn{display:inline-flex; align-items:center; gap:5px; min-width:auto}
+.map-layer-btn.is-active{background:var(--orange); color:#fff}
 .map-locate{
   position:absolute; top:12px; right:12px; z-index:600; width:46px; height:46px; border-radius:50%;
   background:rgba(255,255,255,.92); backdrop-filter:blur(14px) saturate(180%); -webkit-backdrop-filter:blur(14px) saturate(180%);
@@ -119,6 +134,7 @@ body[data-view="map"] .map-wrap{display:block}
 .maplibregl-ctrl-attrib{background:rgba(255,255,255,.65) !important; font-size:9px !important; color:var(--secondary) !important; margin:0 0 calc(var(--dock-h) - 18px) 8px !important; border-radius:6px; padding:1px 6px !important}
 .maplibregl-ctrl-attrib a{color:var(--secondary) !important}
 .maplibregl-marker{cursor:pointer}
+.maplibregl-canvas{outline:none}
 
 /* ---------- Grouped list + café cards ---------- */
 .list-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 12px}
@@ -517,7 +533,8 @@ body.nav-active .map-wrap{display:block !important; position:fixed; inset:0; z-i
 @keyframes toastIn{from{opacity:0; transform:translate(-50%,8px)} to{opacity:1; transform:translate(-50%,0)}}
 
 /* ---------- Map pins (Apple Maps style teardrops) ---------- */
-.map-pin{position:relative; width:38px; height:54px; transition:transform .25s var(--spring); transform-origin:50% 78%}
+.map-pin{position:relative; width:38px; height:54px; transition:transform .25s var(--spring); transform-origin:50% 78%; animation:pinDrop .52s var(--spring) both}
+@keyframes pinDrop{from{opacity:0; transform:translateY(-20px) scale(.62)} 65%{opacity:1; transform:translateY(3px) scale(1.04)} to{opacity:1; transform:none}}
 .map-pin svg.pin-shape{filter:drop-shadow(0 4px 7px rgba(0,0,0,.35)); display:block}
 .map-pin .pin-body{fill:var(--brown)}
 .map-pin.is-soon .pin-body{fill:var(--blue)}
@@ -552,6 +569,7 @@ body.nav-active .map-wrap{display:block !important; position:fixed; inset:0; z-i
   .bottom-nav{display:none}
   .sidebar{--dock-h:0px}
   .map-chip{top:12px; bottom:auto}
+  .map-tools{top:14px}
   /* nav HUD is centered floating glass at every size */
   .order-tray{left:auto; right:18px; bottom:18px; width:340px}
   .detail-sheet{left:auto; width:472px; border-radius:20px 0 0 20px; box-shadow:var(--shadow-sheet); animation-name:sheetInRight}

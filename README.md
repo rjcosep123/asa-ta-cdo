@@ -5,9 +5,10 @@ no cluttered Google Maps search, just coffee shops near you in **Cagayan de Oro*
 
 ## Features
 
-- 🗺️ **Map + list views** — MapLibre GL map (Esri raster tiles in a custom style; the same
-  GL engine family that @rnmapbox/maps wraps for React Native, in its web form) with café
-  pins only; mobile bottom nav
+- 🗺️ **Map + list views** — MapLibre GL map with a colorful CARTO street basemap,
+  optional Esri satellite imagery, and terrain-backed **2D / 3D** controls. The same
+  GL engine family that @rnmapbox/maps wraps for React Native, in its web form, powers
+  café pins and the mobile bottom nav
   (List · Map · Saved · Near me), on desktop the list and map sit side by side.
 - 📋 **Menu & prices on every café page** — tap a café to see its full menu with ₱ prices,
   hours, amenities (Wi-Fi, power, parking…), and "must-try" picks.
@@ -54,13 +55,17 @@ translucent blurred chrome (`backdrop-filter`), grouped lists, spring motion
 (`cubic-bezier(.32,.72,0,1)`), press feedback on pointer-down, a **drag-to-dismiss
 sheet** with 1:1 tracking, rubber-banding and momentum projection, plus
 `prefers-reduced-motion` / `prefers-reduced-transparency` support.
-The floating tab bar recreates the **Glass Dock** pattern and the map pins the
-**MarkerLabel** pattern from 21st.dev community components — reimplemented in this
+The floating tab bar recreates the **Glass Dock** pattern and the map pins, anchored
+preview card, spring reveal, and reversible map controls adapt interaction patterns
+catalogued by **21ar/open-ui** and the **MarkerLabel** pattern from 21st.dev
+community components — reimplemented in this
 vanilla stack (21st's React/shadcn installs require a 21st API key and a React +
 Tailwind migration, which this no-build app deliberately avoids).
 Icons are inline SF-style stroke SVGs (`icon()` in `js/app.js`) — no emoji glyphs.
-Map: Esri World Light Gray Base + label layer for a quiet, Apple-Maps-like canvas;
-brown teardrop pins = cafés with a full Asa Ta menu, blue = newly listed.
+Map: CARTO Voyager is the default street canvas; satellite imagery and terrain are
+available from the floating map controls. Brown teardrop pins = cafés with a full
+Asa Ta menu, blue = newly listed. Tap a pin for a floating preview first, then
+open the full place sheet without losing your map context.
 
 ## Run it
 
